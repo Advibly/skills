@@ -1,143 +1,122 @@
-# Animation prompts: the stickman motion (the LOOK layer for motion)
+# Clip prompts (Phase 4)
 
-Use after every storyboard still is approved. Each still becomes one clip; the clips get stitched.
-This holds constant no matter what story you invented. Every clip is `advibly_generate_video` with
-the approved still as `start_image_url`, `gemini-omni-flash` by default (`aspect_ratio: "9:16"`,
-`duration` ~5 to 10s to fit the beat, `brand_id` required). Use `seedance-2.0` only as the secondary
-fallback after two failed Gemini attempts or for a controlled before/after transformation, with
-approval. If the user names a model, use it for every clip.
-
-## Platform basics (what matters for stickman)
-
-- **Image input:** the approved still as `start_image_url`. Do NOT also pass `reference_image_urls`;
-  that switches video mode and the still stops being the opening frame.
-- **Duration:** size to the beat (~5 to 10s); Gemini caps at 10s. Confirm supported values against
-  the loaded tool schema.
-- **Model-specific fields:** omit `mode`, `resolution`, `end_image_url` for Gemini. With Seedance use
-  `mode: "pro"`; use `end_image_url` only for an approved before/after transformation beat.
-- **Audio:** SFX only. No `Narrator:` line, no spoken words. The voiceover is external (see
-  `audio-and-gotchas.md`).
-- **Prompt length:** ~90 to 240 words, under the 2000-char cap.
-- **Do not ask the model for "12fps", "choppy", "on twos", or "stop-motion".** Generate smooth; the
-  snappy limited-animation feel is added with `frame_cadence: "on_twos"` on the final composition.
-- **Static camera is the default** (flat 2D comic frames): locked, no zoom or pan. An intentional
-  impact shake, a whip, or a quick push is fine when a specific beat calls for it.
-- **Before/after transformation route:** only Seedance takes `end_image_url` (start = "before" still,
-  end = "after" still). With Gemini, perform the whole change within the clip.
-
-## Universal motion prompt structure (six blocks, every beat)
+One `advibly_generate_video` call per clip:
 
 ```
-[CLIP INTRO]      <- "image-to-video animation of the flat 2D scene in the start frame"
-[SUBJECT LOCK]    <- the character / recurring-element wording, verbatim from your cast sheet
-[ACTION]          <- one primary motion + small secondary motions, snappy pose-to-pose feel
-[CAMERA]          <- locked static 2D frame by default (intentional shake/whip only when a beat needs it)
-[STYLE ANCHOR]    <- "flat 2D vector cartoon animation, clean flat linework"
-[AMBIENT]         <- comic foley only. NO narrator or dialogue.
-[CONSTRAINTS]     <- the anti-3D / anti-flicker block below
+model: "gemini-omni-flash-1.1"
+aspect_ratio: "9:16" or "16:9"
+duration: 10
+resolution: "720p"
+start_image_url: <this clip's still>
+end_image_url: <next clip's still>      # omit on the last clip and on a planned hard cut
+brand_id, project_id
 ```
 
-## SUBJECT LOCK
+No `reference_image_urls` with a start frame (it changes the mode). No `mode`. Both anchors are
+stills, so all clips render in parallel.
 
-Lift your locked character and recurring-element descriptions verbatim from the cast sheet into the
-SUBJECT LOCK of every relevant beat, word for word. Whatever you wrote for the protagonist, a
-mascot, an anthropomorphized device, or the product prop appears identically in every clip that
-contains it. Consistency of the wording is what holds the silhouettes across clips.
+## Why the prompt is written this way
 
-## The anti-3D / anti-flicker constraint block (paste into every clip)
+- **Omni 1.1 treats the start frame as a suggestion** unless told to hold it. Every prompt opens by
+  ordering the first frame kept exactly, then adds motion.
+- **The model adds shading, gray tint, and 3D volume** to flat line art over ten seconds. The lock
+  and negative blocks repeat on every clip.
+- **Each prompt is standalone.** The model never sees the other clips or the proposal. Repeat the
+  theme, figure, palette, and negatives every time.
+- **2000 character cap.** The blocks below are compact on purpose. Spend the remaining budget on
+  the three beats.
 
-The model's tendency to add shading and volume and to morph or boil the linework is the #1 failure
-mode. Every prompt ends with a variant of:
-
-```
-Preserve the completely flat 2D vector look from the start frame: uniform flat black outlines of
-even weight, a pure white background, solid flat fills, no shading anywhere. The characters and any
-recurring elements stay exactly the proportions and silhouette of the start frame. No 3D shading, no
-added shadows, no gradients (except the intentional {BRAND_COLOR} glow), no volume or depth, no
-rendered lighting, no line flicker, wobble, or boiling of the outlines, no morphing, no realistic
-anatomy growing in, no texture, no motion blur except described speed lines, no on-screen text, no
-subtitles, no captions.
-```
-
-## Generic per-shot motion scaffold (fill for each of YOUR beats)
+## Clip contract (write in this order)
 
 ```
-Image-to-video animation of the flat 2D scene in the start frame. {snappy limited-animation feel, OR
-gentle/calm limited animation if the beat is quiet}.
-
-Action: {one primary motion for this beat of your story, plus one or two small secondary motions,
-described with degree adverbs and rough timing}. {any comic VFX behavior: a glow pulsing, lightning
-flickering, a burst popping in, a puff drifting, speed lines}.
-
-Camera: {locked static 2D frame, no move — OR an intentional impact shake / whip if this beat needs
-it}.
-
-Style: flat 2D vector cartoon animation, clean flat linework.
-
-Ambient (SFX only): {the comic foley for this beat — zap, pop, whoosh, thunder, gulp, chime, a
-comic explosion, room tone}. No voiceover, no spoken words, no music with lyrics.
-
-{ANTI-3D / ANTI-FLICKER CONSTRAINT BLOCK}
+1. HOLD      The first frame is the start image exactly: keep its composition, line weight, figure
+             design, and colors, then animate.
+2. LOCK      theme + figure + palette in one compact paragraph (below)
+3. STYLE     "Rapid scene changes and kinetic motion-graphics transformations while preserving an
+             identical stick figure design, constant line weight, and strict temporal consistency."
+4. [0-3s]    what moves first, where, the camera
+5. [3-7s]    the transformation or escalation, the camera, which accent carries meaning
+6. [7-10s]   the climax, then the landing state (it must match the end image when one is attached)
+7. AUDIO     synchronized SFX tied to visible events; no voice, no music
+8. NEGATIVE  compact block (below)
 ```
 
-Principles: the still owns composition, so the prompt describes **motion, not layout**. One clear
-primary action per beat. Keep motions small and snappy; stick figures move pose-to-pose, not with
-fluid arcs.
-
-## Worked example (ILLUSTRATION ONLY, do not reuse)
-
-From the energy-drink reference, the "transformation" beat (the turn), showing how the scaffold gets
-filled for a big moment. Invent your own beats; this only demonstrates the structure.
+### LOCK: light theme
 
 ```
-Image-to-video animation of the flat 2D scene in the start frame. Snappy limited animation.
-
-Action: the stick figure tips the can up and drinks (0 to 3s); a sudden white flash fills the frame
-(~4s); its whole outline floods {BRAND_COLOR} with internal energy squiggles and large {BRAND_COLOR}
-lightning bolts erupt outward as it snaps into a power pose (4 to 7s); the gray mood cloud rockets
-off the top of the frame trailing debris (~6s); it holds the glowing pose (7 to end).
-
-Camera: locked static 2D frame with a hard screen shake on the flash and lightning (~4 to 6s), then
-settle.
-
-Style: flat 2D vector cartoon animation, clean flat linework.
-
-Ambient (SFX only): a can pop and gulp, a thunder blast on the flash, an electric surge. No
-voiceover, no spoken words, no music with lyrics.
-
-{ANTI-3D / ANTI-FLICKER CONSTRAINT BLOCK, plus: the color flood and lightning are flat 2D, not a 3D
-effect; the cloud keeps its flat gray silhouette as it flies off}
+Flat 2D line animation on a flat, uniform, pure white canvas with no gray tint, texture, gradient,
+shadow, or lighting at any moment. Stick figures in clean black lines of one uniform medium weight:
+hollow circle head with no face, no hair, no clothing, single-line limbs, fixed proportions.
+Accents only {ACCENT 1} ({meaning}), {ACCENT 2} ({meaning}), as flat solid color.
 ```
 
-A calmer concept fills the same scaffold with gentle motion, a soft glow instead of lightning, and
-no shake. The structure is fixed; the content is yours.
+### LOCK: dark theme
 
-## Cross-clip continuity rules
+```
+Flat 2D line animation on a flat, uniform, pure black canvas with no gray lift, texture, gradient,
+glow haze, or lighting at any moment. Stick figures in clean white lines of one uniform medium
+weight: hollow circle head with no face, no hair, no clothing, single-line limbs, fixed proportions.
+Accents only {ACCENT 1} ({meaning}), {ACCENT 2} ({meaning}), as flat solid color.
+```
 
-1. **Each clip's `start_image_url` is that beat's approved still.** Do not chain animated end frames
-   as the next beat's anchor; drift compounds. Anchor motion on the stills.
-2. **Lift the SUBJECT LOCK wording verbatim** into every beat.
-3. **Keep the STYLE anchor consistent:** "flat 2D vector cartoon animation, clean flat linework"
-   everywhere; never `cinematic`, `3D`, or `rendered`.
-4. **Size each clip's duration to its narration line** so no clip rides silent.
-5. Once stills are approved, clips can render in parallel; each returns `status: pending` with a
-   `generation_id`, collect finished URLs with `advibly_get_generation` (`wait: true`).
+List only the accents this clip uses. Plain color names only; never a code.
 
-## Per-clip QA (stickman-specific)
+### Timed beats: how to write them
 
-Watch the full clip and verify:
+- Say **where** things start and end in frame (left third, lower right, across the full width).
+- Say **what changes into what** (the bars twist into vines; the dot splits into hundreds of lines).
+- Name the **camera** per beat (slow push toward the figure; lateral track right; orbit; a short
+  shake on impact; a whip pan). The still owns the first composition; the beats own everything
+  after.
+- Keep one primary event per beat plus one or two secondary motions.
+- End beat 3 by stating the landing state in the same words the next clip's still was drawn from.
+- Icons stay icon-only: "an icon-only envelope", "a clock with unmarked hands".
 
-- [ ] **Flat linework preserved end-to-end**: no cel-shading, gradients, or drop shadows creep in.
-- [ ] **No line flicker or boiling**: outlines stay clean and steady.
-- [ ] **Pure white background** holds; it does not drift gray or textured.
-- [ ] **Characters and recurring silhouettes hold** from the input still to the last frame; no
-      morphing, no realistic anatomy growing in.
-- [ ] **{BRAND_COLOR} stays only on the product and its energy**; gray only on a problem element.
-- [ ] **A transformation reads as a flat color flood + comic VFX**, not a 3D burst.
-- [ ] **No burned-in text or subtitles** appeared (except intended baked text).
-- [ ] **Camera behaves**: static unless a beat intentionally shakes or whips.
+### AUDIO
 
-If shading or 3D creeps in, the lines boil, or a silhouette morphs, regenerate with a tightened
-CONSTRAINTS block, or re-roll the still on `nano-banana-2` and re-animate. 2-retry cap per beat. The
-On Twos effect in the final phase also masks minor line wobble; re-roll a clip whose lines visibly
-boil.
+```
+Audio: synchronized sound effects only, {3 to 5 specific SFX tied to the beats}. No narration, no
+dialogue, no singing, no music.
+```
+
+The narrator and the music are added in the composition. Anything spoken in a clip collides with
+them.
+
+### NEGATIVE
+
+```
+No words, letters, numbers, captions, subtitles, color codes, logos, or watermarks. No 3D, no
+shading, no gradients, no shadows, no photorealism, no faces, no hair, no clothing, no extra limbs,
+no changing proportions or line weight, no line flicker or boiling, no inverted theme colors, no
+unexplained colors, no unintended characters.
+```
+
+Product clips: "no letters except the product's logo exactly as in the start image".
+
+## Clip QA checklist
+
+Pull a mid frame and a late frame (`ffmpeg -ss 5 -frames:v 1`, `-ss 9`) or watch the clip.
+
+- [ ] The first frame is the start still, not a redesign.
+- [ ] Canvas stays flat white or flat black the whole clip; no tint, gradient, or vignette creeps
+      in.
+- [ ] No shading, 3D volume, or rendered lighting appears.
+- [ ] Figures keep the style plate's design; no face, hair, or clothing grows in; no extra limbs.
+- [ ] All three beats happen, with a visible change every two to three seconds; nothing idles.
+- [ ] Accents stay on their meanings.
+- [ ] No visible text.
+- [ ] The last second lands on the next clip's still (or holds a clean state on the last clip).
+- [ ] SFX only; no voice or music in the clip audio.
+
+Fix the specific failure: redesigned start frame, strengthen HOLD and name the elements to keep;
+shading, move the theme sentence to the front of LOCK and add "flat vector at every moment"; idle
+middle, give beat 2 a bigger transformation. Two retries per clip. If a clip still shades, re-roll
+its still on `nano-banana-2` and re-animate.
+
+## Other models
+
+- **User named a model**: use it for every clip and adapt only the parameters its schema supports.
+  `gemini-omni-flash` (v1) takes no end frame, so seams become hard cuts or motion-matched cuts.
+- **One move must run past 10 seconds**: `seedance-2.0`, `mode: "pro"`, `duration` up to 15,
+  start and end stills. Ask first; it costs more per second. Seedance rejects words like
+  `cinematic`, `stunning`, `8k`, `studio`; say "flat 2D line animation" instead.

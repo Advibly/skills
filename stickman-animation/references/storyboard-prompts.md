@@ -1,154 +1,118 @@
-# Storyboard prompts: the stickman stills (gpt-image-2)
+# Opening stills (Phase 3)
 
-The LOOK layer for stills. This holds constant no matter what story you invented in
-`cast-and-story.md`. Every still is one flat 2D vector frame of one of your beats, made with
-`advibly_generate_image` (`model: "gpt-image-2"`, `quality: "high"`, `on_brand: false`,
-`aspect_ratio: "9:16"`, `brand_id` required). The `nano-banana-2` fallback is for a single beat
-whose linework keeps picking up shading or whose recurring silhouette drifts (see QA).
+One still per clip, made with `advibly_generate_image` (`model: "gpt-image-2"`,
+`quality: "high"`, `on_brand: false`, `aspect_ratio` `"9:16"` or `"16:9"`, `brand_id`,
+`project_id`). Each still is the **first frame of its clip** and the **landing frame of the clip
+before it**, so draw exactly the state the proposal's transition interface names.
 
-`{BRAND_COLOR}` is the brand's primary color read in Phase 1. Write the literal color into every
-prompt (for example "red (#E03131)").
+`on_brand: false` always: the brand kit would recolor the scene and stamp a logo. The brand shows
+up through the accent color and the product prop.
 
-## Universal prompt structure (six blocks, every beat)
-
-```
-[STYLE LOCK]            <- identical across all beats, paste verbatim
-[ASPECT + FRAMING]
-[CHARACTER(S)]         <- your protagonist / recurring element / product / whatever the beat holds
-[SCENE / ACTION]       <- what this beat of YOUR story shows
-[COLOR + VFX]          <- the two-accent system + whatever comic effects this beat needs
-[NEGATIVE]             <- identical across all beats, paste verbatim
-```
-
-Keep the whole prompt under the 2000-character cap. Trim adjectives before you trim the
-flat-linework or color-system description.
-
-### STYLE LOCK (paste verbatim into every beat)
+## Prompt structure
 
 ```
-Flat 2D minimalist vector cartoon in the stick-figure comic style. Pure solid white (#FFFFFF)
-background, an empty void with no floor line, no horizon, no gradient. Every character and prop
-drawn in uniform clean black outlines of even stroke weight, hard corners, zero anti-aliasing
-softness. The character is a simple stick figure: a perfect circle head with a flat white fill,
-small black dot eyes and a simple line mouth, a single-line torso and single-line stick limbs with
-small rounded hands and feet. Props are simple flat 2D line-art outlines, orthographic and
-diagrammatic, with no shading. Absolutely flat: no cel-shading, no gradients, no drop shadows, no
-volume, no depth, no texture. Comic-strip clarity, lots of white negative space.
+[STYLE LOCK]   theme-aware, verbatim every still
+[FRAME]        composition, figure placement and pose, objects, accents, camera framing
+[PALETTE]      the accents in plain color names and where each appears in THIS frame
+[NEGATIVE]     verbatim every still
 ```
 
-### COLOR SYSTEM (paste verbatim into every beat, filling {BRAND_COLOR})
+Stay under 2000 characters. Never write a color code anywhere in the prompt.
+
+### STYLE LOCK: light theme (verbatim)
 
 ```
-Strict limited palette. The entire scene is black-and-white line art on pure white, with only two
-accent colors that carry meaning: {BRAND_COLOR} for the product and its positive energy (glow,
-sparkle, the hero burst), and GRAY for a negative or "problem" element if this beat has one. Use
-{BRAND_COLOR} nowhere except the product and its energy. Use gray nowhere except a problem element.
-Everything else is pure black line on white.
+Flat 2D minimalist line-art motion-graphics frame. A completely flat, uniform, digitally pure white
+canvas with no gray or off-white tint, no paper texture, no grain, no gradient, no vignette, no
+shadows, no lighting. Stick figures and objects are drawn in clean black lines of one uniform
+medium weight. Each stick figure has a hollow circular head with no face, no hair, no clothing, a
+single-line torso and single-line limbs, and stable human proportions. Large objects may be solid
+flat black silhouettes or black line art. Perspective comes only from lines and scale, never from
+shading.
 ```
 
-### NEGATIVE (paste verbatim into every beat)
+### STYLE LOCK: dark theme (verbatim)
 
 ```
-No 3D rendering, no shading, no gradients except the intentional colored glow described, no drop
-shadows, no cross-hatching, no realistic human anatomy, no detailed face, no clothing detail, no
-muscle or body volume, no textured or off-white or gray background, no photographic elements, no
-thin sketchy pencil lines, no double outlines, no motion blur, no watermark, no on-screen text
-unless explicitly described in this prompt.
+Flat 2D minimalist line-art motion-graphics frame. A completely flat, uniform, pure black canvas
+with no gray lift, no texture, no grain, no gradient, no vignette, no glow haze, no lighting. Stick
+figures and objects are drawn in clean white lines of one uniform medium weight. Each stick figure
+has a hollow circular head with no face, no hair, no clothing, a single-line torso and single-line
+limbs, and stable human proportions. Large objects may be solid flat white silhouettes or white
+line art. Perspective comes only from lines and scale, never from shading.
 ```
 
-## Comic VFX vocabulary (draw on these as your beats need them)
+If the proposal locked a dot-eyes face, replace "with no face" with "with two small dot eyes and a
+simple line mouth" in both the still and clip locks, for every clip.
 
-Flat, black-or-accent-colored comic effects, never rendered: "Z" sleep marks, motion/speed lines,
-impact stars and starbursts, sweat drops, a radial {BRAND_COLOR} glow or aura, {BRAND_COLOR}
-lightning bolts, internal energy squiggles, a classic halftone-dot comic burst (POW / slogan),
-small puff/smoke clouds, question and exclamation marks, thought/speech bubbles, hearts, tiny
-scribble-thought squiggles, drips, cracks, a white impact flash. Use gray versions for a problem
-element, {BRAND_COLOR} versions for the product and its energy, black for neutral marks.
-
-## Generic per-shot scaffold (fill for each of YOUR beats)
-
-Every beat's still is the six blocks with STYLE LOCK, COLOR SYSTEM, and NEGATIVE pasted verbatim
-and only the middle three written fresh:
+### PALETTE (fill per still)
 
 ```
-{STYLE LOCK}
-
-Aspect ratio 9:16, {framing: wide / medium / close / centered hero}. {CHARACTER(S): your
-protagonist in the exact locked wording, plus any recurring element in its exact locked wording, or
-the product prop, or whatever this beat holds}. {SCENE / ACTION: what is happening in this beat of
-your story, one clear readable action, plus the flat line-art props of the setting}. {COLOR + VFX:
-which of the comic effects appear this beat, and the strict reminder that {BRAND_COLOR} is only on
-the product/energy and gray only on a problem element}.
-
-{COLOR SYSTEM}
-
-{NEGATIVE}
+Accent colors are only {ACCENT 1} for {meaning}, {ACCENT 2} for {meaning}, and {ACCENT 3} for
+{meaning}, used as flat solid color with no gradients. In this frame {which accent appears on
+which object}. Everything else is {black on white | white on black}.
 ```
 
-Rules that make the beats feel like one film:
+Drop unused accents from the sentence rather than writing "none".
 
-- **Paste STYLE LOCK, COLOR SYSTEM, and NEGATIVE verbatim** in every beat. Do not paraphrase.
-- **Reuse the exact character and recurring-element wording** every beat, word for word.
-- **One clear action per still.** Stickman reads instantly; do not crowd the frame.
-- **Product photo reference only on beats that show the product**; describe it as the flat prop,
-  never the raw photo. Leave it off beats where it is not in frame.
-- **Baked text only where intended** (a hero/CTA burst, a sign): describe it in the prompt. Every
-  other beat forbids on-screen text via the NEGATIVE block.
-
-## Worked example (ILLUSTRATION ONLY, do not reuse)
-
-From the energy-drink reference: the opening "problem intro" beat, showing how the middle three
-blocks get filled. This demonstrates the scaffold; invent your own beats.
+### NEGATIVE (verbatim)
 
 ```
-{STYLE LOCK}
-
-Aspect ratio 9:16, wide shot. A plain black-outline stick figure lies flat on its back in a simple
-flat line-art bed, wide awake and sleepless, eyes open, tense. A small nightstand holds a lamp and
-an alarm clock; a window with a crescent moon is behind. Directly above the head hovers a gray
-lumpy storm-cloud blob with a uniform black outline and a manic black cartoon face, buzzing with
-tiny gray scribble-thought squiggles (a racing mind). Lots of white space.
-
-{COLOR SYSTEM}   (here: gray on the mood cloud only; no {BRAND_COLOR} yet, no product in frame)
-
-{NEGATIVE}
+No words, letters, numbers, captions, labels, signs, interface text, color codes, logos, or
+watermarks. Speech bubbles, cards, screens, clocks, and meters are icon-only. No 3D rendering, no
+shading, no cel-shading, no gradients, no drop shadows, no cross-hatching, no texture, no
+photographic elements, no realistic anatomy, no faces, no hair, no clothing, no sketchy or double
+lines, no motion blur.
 ```
 
-Notice: STYLE LOCK / COLOR SYSTEM / NEGATIVE are boilerplate; only the framing, characters, action,
-and VFX are authored. A different concept fills those three slots with entirely different content.
+For a product frame, change the first sentence to "No words, letters, or numbers except the
+product's own logo copied exactly from the reference."
 
-## Cross-beat continuity rules
+## FRAME: what to write
 
-1. **Generate the style plate first** (the beat that best establishes your character and any
-   recurring element), approve it, and it anchors the whole ad's line weight and silhouettes.
-2. **Pass the style plate** in `reference_image_urls` on every later beat. Add the product photo only
-   on beats that show the product.
-3. **Keep STYLE LOCK, COLOR SYSTEM, and NEGATIVE verbatim.**
-4. **Reuse exact phrasing** for the protagonist and any recurring element across every beat.
-5. **{BRAND_COLOR} discipline:** only on the product and its positive energy. Gray only on a problem
-   element. Everything else black on white. Re-roll a still that colors a wall, a prop, or the figure
-   with the accent for no reason.
+Write what the clip's first frame shows, as the proposal's interface describes it:
 
-## Image QA checklist (stickman-specific)
+- **Composition for the ratio**: where the figure stands (left third, center low), what fills the
+  rest, where the negative space is. For `1:1` output, keep everything important inside the
+  centered square of the 9:16 frame.
+- **The figure's pose**, specific enough to read in one glance ("crouched with both hands over the
+  head", "mid-stride running right, right foot raised").
+- **Objects and scale**: the metaphor objects and how big they are relative to the figure.
+- **Camera framing**: wide, medium, low angle, looking down a corridor of columns.
+- **A frame-filling interface** (a tangle of lines, a color flood, a fragment across the lens) is
+  drawn as that fill, with the figure hidden or barely visible if the interface says so.
 
-Before animating, verify each still:
+One readable idea per frame. The clip adds the motion; the still does not need to show everything
+that happens.
 
-- [ ] **Flat vector, zero shading**: uniform black outlines, no cel-shading, no gradients (except an
-      intentional {BRAND_COLOR} glow), no drop shadows, no 3D volume.
-- [ ] **Pure white background**, not gray, off-white, or a studio backdrop.
-- [ ] **Stick-figure construction correct**: circle head with flat white fill, dot eyes, single-line
-      limbs, no body volume, no clothing detail, no realistic anatomy.
-- [ ] **Recurring elements hold**: any mascot or device matches the style plate's silhouette and line
-      weight.
-- [ ] **{BRAND_COLOR} only on the product and its energy**; gray only on a problem element.
-- [ ] **Product (when present) is a flat prop** with legible copied logo/label text.
-- [ ] **No burned-in text** except where you intentionally described it.
-- [ ] **9:16 aspect ratio**, and clean negative space wherever a caption will overlay.
+## Product prop
 
-Standard 2-retry cap per beat. If a beat keeps shading the linework or drifting a silhouette, try
-`nano-banana-2` for that one beat (it holds flat lines better). Switch that beat, not the whole ad.
+On clips that show the product, attach its photo in `reference_image_urls` after the style plate
+and describe it as: "the product from the reference, redrawn as a flat 2D line-art icon in
+{BRAND ACCENT} with a uniform {black | white} outline, its logo copied exactly, simple flat
+silhouette, no photographic shading, large in frame." Never pass `product_id` (it switches to
+editing the raw photo). Clips without the product get no product reference.
 
-## When the user already has a stickman character or hero image
+## Reference chain
 
-Pass that image as the style plate `reference_image_url` for every beat, and match its line weight
-and silhouettes in the wording.
+1. Clip 1's still is the **style plate**. Render it alone, show it, get a yes.
+2. Every other still attaches the style plate URL first in `reference_image_urls` and adds "Match
+   the line weight, head size, and figure proportions of the first reference image exactly."
+3. Render stills 2 onward in parallel.
+4. A user-supplied stick figure or brand character replaces the style plate as the first
+   reference.
+
+## Still QA checklist
+
+- [ ] Canvas is flat pure white (light) or pure black (dark): no tint, gradient, vignette, texture.
+- [ ] Figures: hollow circle head, no face (unless locked), single-line limbs, same proportions as
+      the style plate.
+- [ ] One uniform line weight; no sketchy, double, or tapered lines.
+- [ ] No shading, gradients, or 3D volume anywhere.
+- [ ] Accents appear only on their assigned meanings; no stray colors.
+- [ ] No visible words, letters, or numbers (product logo excepted).
+- [ ] The frame matches the proposal's interface state for this clip.
+- [ ] Correct aspect; key action inside the platform-safe area (and the center square for `1:1`).
+
+Two re-rolls per still. If shading persists, try that one still on `nano-banana-2` with
+`resolution: "2K"`, re-anchored on the style plate.
