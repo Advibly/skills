@@ -24,6 +24,7 @@ skills/
 | [`explainer-videos`](./explainer-videos/) | Turns a brand topic or product angle into a narrated animated explainer in one of ten visual styles. Builds an approved beat map, generates styled keyframes, animates each as a recommended 4 to 6-second shot, then composes voiceover, music, and scene audio into the finished video. Gemini Omni Flash is the default motion model, with Seedance used when an exact end-frame landing is required. |
 | [`static-ads`](./static-ads/) | Generates a batch of grounded static (image) ad concepts and renders them with gpt-image-2. Fifteen proven layout templates (headline statement, us vs. them, stat callout, review card, testimonial stack, before and after, problem and solution, founder message, feature or ingredient spotlight, press mention, lifestyle hero, numbered list, FAQ card, competitor callout, origin story) are cycled across the whole batch so template diversity becomes angle diversity. Every concept pulls its copy from the brand's research brief, dossier, product catalog or the user's own reviews and cites the source; nothing is invented. Plans the batch as approvable concept cards first (template, headline, body, visual, grounding), then renders one on-brand image per concept with the copy burned in and the real product attached as a reference for store brands, and delivers an index. Defaults: 15 concepts, 4:5, gpt-image-2 at high quality. |
 | [`video-restyle`](./video-restyle/) | Applies a complete visual style to an EXISTING video (talking head, UGC clip) while keeping the subject's identity, expressions, lip-sync, and original audio. Analyzes the source with advibly_analyze_video (Gemini transcript + cut plan), cuts it locally into 3-10s segments at sentence boundaries, restyles each segment with Gemini Omni Flash video-to-video against one of six templates (podcast-pop sticker-cutout with rotating bold backgrounds, watercolor-wash, anime-manga, newspaper-print, notebook-doodle, neon-vaporwave), stitches the segments back together, then remuxes the original audio track over the result with ffmpeg. Captions are baked per segment; the per-segment look rotation makes the output read as a deliberately edited multi-look cut. |
+| [`song-ad`](./song-ad/) | Turns a brand plus one customer persona into an animated song ad: a micro music video where an original song carries the story and one animated lead sings on camera in chosen beats while silent B-roll visualizes the lyrics. Writes two or three song options (genre inferred from the audience, hook in the first five seconds, a real song rather than a jingle), generates two takes of the pick with exact lyrics on minimax-music-3, measures the chosen take line by line with `advibly_analyze_video`, locks a hero character sheet (gpt-image-2), storyboards every second of the song into 5 to 15 second batches, draws each batch as one multi-panel storyboard canvas, cuts the song into gapless slices with ffmpeg and uploads them, renders each batch as one minimax-h3-max reference-to-video generation with the canvas, the character sheet and the song slice attached as reference audio (which is what puts the lip sync on the beat), then lays the untouched song back under the trimmed clips with `advibly_render_composition`. |
 
 ## Install
 
@@ -74,6 +75,11 @@ npx skills add advibly/skills -s explainer-videos
 **static-ads**
 ```bash
 npx skills add advibly/skills -s static-ads
+```
+
+**song-ad**
+```bash
+npx skills add advibly/skills -s song-ad
 ```
 
 Install all skills at once:
